@@ -1,0 +1,325 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>医保门店管理「雅思」AI 分身 MVP</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <nav class="topbar">
+        <div class="brand">
+          <div class="brand-mark">雅</div>
+          <div>
+            <div class="brand-title">医保门店管理「雅思」AI 分身</div>
+            <div class="brand-subtitle">总部 + 门店协同的 AI 合规巡检闭环</div>
+          </div>
+        </div>
+        <div class="role-switch" aria-label="角色切换">
+          <button class="role-btn active" data-view="hq">总部管理台</button>
+          <button class="role-btn" data-view="store">门店小程序</button>
+          <button class="role-btn" data-view="flow">演示流程</button>
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">最小而美 MVP · 前端模拟</span>
+          <h1>用 AI 把医保药店巡检、整改、复核和报表串成闭环。</h1>
+          <p>雅思像一位在线巡检协同员，自动跟踪任务进度、初筛合规风险、沉淀整改建议，让总部和门店围绕同一条闭环协作。</p>
+          <div class="hero-ai-chips">
+            <span>AI 任务跟踪</span>
+            <span>凭证初审</span>
+            <span>整改建议</span>
+            <span>智慧问答</span>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-action" id="startDemoBtn">开始 5 分钟演示</button>
+            <button class="ghost-action" id="resetDemoBtn">重置演示状态</button>
+          </div>
+        </div>
+        <div class="ai-summary-card">
+          <div class="ai-orb"></div>
+          <div>
+            <div class="summary-label">雅思 AI 运营摘要</div>
+            <p id="heroAiSummary">本轮巡检中，朝阳医保店存在较高整改风险，主要问题集中在价签标签不清晰、温湿度台账记录不完整。建议总部优先复核该门店整改凭证。</p>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section id="hqView" class="view-section active">
+        <div class="layout">
+          <aside class="side-nav">
+            <button class="nav-item active" data-panel="dashboard">总览看板</button>
+            <button class="nav-item" data-panel="tasks">巡检任务</button>
+            <button class="nav-item" data-panel="review">整改复核</button>
+            <button class="nav-item" data-panel="report">5S/GSP 报告</button>
+          </aside>
+
+          <section class="content-card panel active" id="dashboardPanel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">总部视角</span>
+                <h2>合规巡检总览</h2>
+              </div>
+              <span class="pill blue">本周 5S/GSP 智能巡检</span>
+            </div>
+
+            <div class="metrics-grid">
+              <article class="metric-card">
+                <span>巡检完成率</span>
+                <strong id="completionRate">67%</strong>
+                <small id="completionHint">2/3 门店已进入复核或归档</small>
+              </article>
+              <article class="metric-card warning">
+                <span>待整改门店</span>
+                <strong id="rectifyCount">1 家</strong>
+                <small>需总部重点追踪</small>
+              </article>
+              <article class="metric-card danger">
+                <span>逾期预警</span>
+                <strong id="overdueCount">1 条</strong>
+                <small>今日 18:00 截止</small>
+              </article>
+              <article class="metric-card success">
+                <span>平均合规评分</span>
+                <strong id="avgScore">86 分</strong>
+                <small id="scoreHint">较上周 +3</small>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <article class="glass-card wide">
+                <div class="card-head">
+                  <h3>门店风险排行</h3>
+                  <span class="pill orange">按风险优先</span>
+                </div>
+                <div id="storeRiskList" class="store-list"></div>
+              </article>
+
+              <article class="glass-card">
+                <div class="card-head">
+                  <h3>高频扣分项</h3>
+                </div>
+                <div class="issue-cloud">
+                  <span>价签不清晰</span>
+                  <span>台账缺记录人</span>
+                  <span>货架分区标识</span>
+                  <span>近效期标识</span>
+                </div>
+              </article>
+
+              <article class="glass-card ai-card wide">
+                <div class="card-head">
+                  <h3>雅思建议</h3>
+                  <span class="pill blue">AI 辅助 · 人工复核</span>
+                </div>
+                <p id="dashboardAiSummary">雅思发现朝阳医保店存在较高整改风险，建议总部优先复核该门店整改凭证，并向全部门店同步价签拍摄标准和台账填写要求。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="content-card panel" id="tasksPanel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">任务管理</span>
+                <h2>本周 5S/GSP 智能巡检</h2>
+              </div>
+              <button class="small-action" id="issueTaskBtn">模拟下发任务</button>
+            </div>
+            <p class="muted">门店按检查项上传照片或台账截图，雅思 AI 先做初审，发现问题后生成整改建议，总部人工复核归档。</p>
+            <div class="check-grid" id="checkItems"></div>
+            <div class="table-card">
+              <div class="table-head">门店执行进度</div>
+              <div id="taskRows" class="task-rows"></div>
+            </div>
+          </section>
+
+          <section class="content-card panel" id="reviewPanel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">整改复核</span>
+                <h2>待复核任务</h2>
+              </div>
+              <span class="pill orange" id="reviewBadge">1 家待处理</span>
+            </div>
+            <div class="review-layout">
+              <div id="reviewList" class="review-list"></div>
+              <article class="review-detail">
+                <div class="card-head">
+                  <h3 id="reviewStoreName">朝阳医保店</h3>
+                  <span class="pill danger" id="reviewRisk">高风险</span>
+                </div>
+                <div class="evidence-compare">
+                  <div class="evidence before">
+                    <span>整改前</span>
+                    <div class="fake-photo">价签偏斜<br/>台账缺记录人</div>
+                  </div>
+                  <div class="evidence after">
+                    <span>整改后</span>
+                    <div class="fake-photo clean">价签清晰<br/>台账已补齐</div>
+                  </div>
+                </div>
+                <div class="ai-finding">
+                  <strong>AI 初审摘要</strong>
+                  <p id="reviewSummary">发现价签照片角度偏斜、温湿度台账缺少记录人。建议重新拍摄价签正面照片并补充记录人后复传。</p>
+                </div>
+                <div class="review-waiting" id="reviewWaiting">待门店完成整改复传后，总部可进行复核。</div>
+                <div class="review-actions" id="reviewActions">
+                  <button class="primary-action" id="approveBtn">复核通过</button>
+                  <button class="ghost-action" id="rejectBtn">退回整改</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="content-card panel" id="reportPanel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">智慧报表</span>
+                <h2>5S/GSP 合规报告</h2>
+              </div>
+              <span class="pill green">自动生成</span>
+            </div>
+            <div class="report-grid">
+              <article class="report-card big-score">
+                <span>本周综合评分</span>
+                <strong id="reportScore">86</strong>
+                <small>基于巡检结果、整改状态和总部复核综合计算</small>
+              </article>
+              <article class="report-card">
+                <h3>高频扣分项</h3>
+                <ol>
+                  <li>价签标签不清晰</li>
+                  <li>温湿度台账缺记录人</li>
+                  <li>货架分区标识不完整</li>
+                </ol>
+              </article>
+              <article class="report-card wide">
+                <h3>雅思优化建议</h3>
+                <p id="reportAdvice">建议总部统一下发价签拍摄标准，要求门店正面拍摄药品标签，确保药品名称、规格、价格完整清晰；同时要求每日温湿度台账必须填写记录人和复核人。</p>
+              </article>
+              <article class="report-card wide benchmark">
+                <h3>标杆门店经验</h3>
+                <p>通州医保店本周巡检已归档，价签规范、台账完整、货架分区清晰，可作为本周标杆门店向其他门店推广。</p>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="storeView" class="view-section">
+        <div class="phone-stage">
+          <div class="phone-copy">
+            <span class="eyebrow">门店视角</span>
+            <h2>店员只需要看任务、按提示整改、复传。</h2>
+            <p>小程序端保留最少动作：今日任务、整改复传、问雅思。所有上传和 AI 判断用前端模拟，确保汇演顺畅。</p>
+            <div class="mini-flow">
+              <span>上传凭证</span><i></i><span>AI 初审</span><i></i><span>整改复传</span><i></i><span>总部复核</span>
+            </div>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-speaker"></div>
+            <div class="miniapp">
+              <header class="miniapp-head">
+                <div>
+                  <strong>雅思门店助手</strong>
+                  <span>朝阳医保店</span>
+                </div>
+                <span class="mini-status" id="miniStatus">需整改</span>
+              </header>
+
+              <div class="mini-home">
+                <div class="store-score">
+                  <span>门店合规评分</span>
+                  <strong id="miniScore">82</strong>
+                </div>
+                <div class="todo-card">
+                  <span>今日待办</span>
+                  <strong>本周 5S/GSP 智能巡检</strong>
+                  <p id="miniTodoHint">雅思提示：价签照片和温湿度台账需补充整改</p>
+                </div>
+              </div>
+
+              <div class="mini-tabs">
+                <button class="mini-tab active" data-mini="task">今日任务</button>
+                <button class="mini-tab" data-mini="fix">整改复传</button>
+                <button class="mini-tab" data-mini="ask">问雅思</button>
+              </div>
+
+              <section class="mini-panel active" id="miniTask">
+                <div class="mini-task-card">
+                  <div class="mini-empty" id="miniEmpty">当前暂无新任务，待总部下发</div>
+                  <div id="miniTaskContent">
+                    <div class="card-head compact">
+                      <h3>巡检检查项</h3>
+                      <span class="pill orange" id="miniTaskStatus">待执行</span>
+                    </div>
+                    <div id="miniChecklist" class="mini-checklist"></div>
+                    <button class="primary-action full" id="uploadBtn">上传巡检凭证</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="mini-panel" id="miniFix">
+                <div class="mini-task-card">
+                  <h3>整改复传</h3>
+                  <p class="muted" id="fixDesc">请按雅思建议补充价签正面照片与温湿度台账记录人。</p>
+                  <div class="fix-note">整改说明：已重新拍摄价签照片，药品名称、规格、价格已完整展示；已补充温湿度台账记录人。</div>
+                  <button class="primary-action full" id="resubmitBtn">整改并复传</button>
+                </div>
+              </section>
+
+              <section class="mini-panel" id="miniAsk">
+                <div class="chat-box">
+                  <div class="quick-questions">
+                    <button data-question="价签拍摄不合格怎么办？">价签拍摄不合格怎么办？</button>
+                    <button data-question="温湿度台账缺记录人怎么办？">温湿度台账缺记录人怎么办？</button>
+                    <button data-question="药品陈列有什么注意事项？">药品陈列有什么注意事项？</button>
+                    <button data-question="近效期药品如何处理？">近效期药品如何处理？</button>
+                  </div>
+                  <div class="chat-answer" id="chatAnswer">
+                    <strong>雅思：</strong>请选择一个巡检问题，我会给出整改步骤和注意事项。
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="flowView" class="view-section">
+        <div class="content-card flow-card">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">5 分钟演示路径</span>
+              <h2>任务闭环与「雅思 AI」能力价值</h2>
+            </div>
+          </div>
+          <div class="ai-value-grid">
+            <article><span>01</span><strong>自动任务跟踪</strong><p>雅思自动识别门店进度、逾期风险与待整改状态，减少总部人工催办。</p></article>
+            <article><span>02</span><strong>优化举措总结</strong><p>从高频扣分项中提炼价签、台账、陈列等可复用整改建议。</p></article>
+            <article><span>03</span><strong>“问雅思”智慧问答</strong><p>门店围绕巡检标准即时提问，获得可执行的整改步骤。</p></article>
+          </div>
+          <div class="timeline" id="timeline">
+            <div class="timeline-step active"><span>01</span><strong>总部看板</strong><p>看到待整改门店、高频问题和雅思运营摘要。</p></div>
+            <div class="timeline-step"><span>02</span><strong>门店执行</strong><p>店员进入小程序查看本周 5S/GSP 智能巡检。</p></div>
+            <div class="timeline-step"><span>03</span><strong>AI 初审</strong><p>上传凭证后，雅思发现价签和台账问题。</p></div>
+            <div class="timeline-step"><span>04</span><strong>整改复传</strong><p>门店按建议补充材料，状态进入总部复核中。</p></div>
+            <div class="timeline-step"><span>05</span><strong>总部归档</strong><p>复核员通过后，看板完成率与评分同步更新。</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
+
